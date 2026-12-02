@@ -1,18 +1,29 @@
 [project]
 site_url = "https://www.example.com/"
-site_name = "Documentation"
-# site_description = "Your project description"
-# site_author = "Your name"
-
-# copyright = "Copyright &copy; 2026 Your name"
-
-# repo_url = "https://github.com/user/repo"
-# repo_name = "user/repo"
-# edit_uri = "edit/main/docs/"
+site_name = "tpi-homelab"
 
 nav = [
-  { "Get started" = "index.md" },
-  { "Markdown in 5min" = "markdown.md" },
+  { "Home" = "index.md" },
+  { "Architecture" = [
+      "architecture/index.md",
+      "architecture/hardware.md",
+      "architecture/network.md",
+      "architecture/gitops.md",
+  ]},
+  { "Guides" = [
+      "guides/index.md",
+      "guides/01-ansible-basics.md"
+  ]},
+  { "Runbooks" = [
+      "runbooks/index.md",
+      "runbooks/flash-rk1-node.md"
+  ]},
+  { "Reference" = [
+      "reference/nodes.md"
+  ]},
+  { "Decisions" = [
+      "decisions/index.md"
+  ]},
 ]
 
 # extra_css = ["stylesheets/extra.css"]
