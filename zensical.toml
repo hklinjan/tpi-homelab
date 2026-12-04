@@ -3,27 +3,30 @@ site_url = "https://www.example.com/"
 site_name = "tpi-homelab"
 
 nav = [
-  { "Home" = "index.md" },
-  { "Architecture" = [
-      "architecture/index.md",
-      "architecture/hardware.md",
-      "architecture/network.md",
-      "architecture/gitops.md",
-  ]},
-  { "Guides" = [
-      "guides/index.md",
-      "guides/01-ansible-basics.md"
-  ]},
-  { "Runbooks" = [
-      "runbooks/index.md",
-      "runbooks/flash-rk1-node.md"
-  ]},
-  { "Reference" = [
-      "reference/nodes.md"
-  ]},
-  { "Decisions" = [
-      "decisions/index.md"
-  ]},
+    { "Home" = "index.md" },
+    { "Guides" = [
+        "guides/index.md",
+        "guides/01-ansible-setup.md",
+        "guides/02-secrets-ansible-vault.md",
+        "guides/03-ssh-access.md",
+    ] },
+    { "Runbooks" = [
+        "runbooks/replace-worker.md",
+    ] },
+    { "Reference" = [
+        "reference/nodes.md",
+        "reference/cheatsheet.md",
+    ] },
+    { "Decisions" = [
+        "decisions/index.md",
+        "decisions/0001-k3s-single-server.md",
+        "decisions/0002-ansible-for-nodes.md",
+        "decisions/0003-flux-helm-gitops.md",
+        "decisions/0004-envoy-gateway.md",
+        "decisions/0005-zensical-docs.md",
+        "decisions/0006-secrets-ansible-vault.md",
+        "decisions/0007-ansible-via-uv.md",
+    ] },
 ]
 
 # extra_css = ["stylesheets/extra.css"]
@@ -35,32 +38,32 @@ nav = [
 # favicon = "images/favicon.png"
 language = "en"
 features = [
-  "announce.dismiss",
-  # "content.action.edit",
-  # "content.action.view",
-  "content.code.annotate",
-  "content.code.copy",
-  "content.code.select",
-  "content.footnote.tooltips",
-  "content.tabs.link",
-  "content.tooltips",
-  # "header.autohide",
-  # "navigation.expand",
-  "navigation.footer",
-  "navigation.indexes",
-  "navigation.instant",
-  "navigation.instant.prefetch",
-  # "navigation.instant.progress",
-  "navigation.path",
-  # "navigation.prune",
-  "navigation.sections",
-  # "navigation.tabs",
-  # "navigation.tabs.sticky",
-  "navigation.top",
-  "navigation.tracking",
-  "search.highlight",
-  # "toc.follow",
-  # "toc.integrate",
+    "announce.dismiss",
+    # "content.action.edit",
+    # "content.action.view",
+    "content.code.annotate",
+    "content.code.copy",
+    "content.code.select",
+    "content.footnote.tooltips",
+    "content.tabs.link",
+    "content.tooltips",
+    # "header.autohide",
+    # "navigation.expand",
+    "navigation.footer",
+    "navigation.indexes",
+    "navigation.instant",
+    "navigation.instant.prefetch",
+    # "navigation.instant.progress",
+    "navigation.path",
+    # "navigation.prune",
+    "navigation.sections",
+    "navigation.tabs",
+    # navigation.tabs.sticky",
+    "navigation.top",
+    "navigation.tracking",
+    "search.highlight",
+    # "toc.follow",
+    # "toc.integrate",
 ]
 
 # logo = "assets/logo.png"
@@ -121,7 +124,7 @@ pymdownx.mark = {}
 pymdownx.smartsymbols = {}
 # pymdownx.snippets.base_path = "includes"
 pymdownx.superfences.custom_fences = [
-  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+    { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
 ]
 pymdownx.tabbed.alternate_style = true
 pymdownx.tabbed.combine_header_slug = true

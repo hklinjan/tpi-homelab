@@ -1,0 +1,38 @@
+- name: Prepare all cluster nodes
+  hosts: k3s_cluster          # your inventory group
+  become: true                # every task runs with sudo
+
+  tasks:
+    - name: Set hostname to match the inventory name
+      ansible.builtin.hostname:
+        name: "{{ inventory_hostname }}"
+
+    - name: Update apt cache and upgrade packages
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+        upgrade: dist
+
+    - name: Install base packages
+      ansible.builtin.apt:
+        name:
+          - curl
+          - chrony        # correct time, needed for TLS
+          - open-iscsi    # needed by Longhorn later
+          - nfs-common    # needed by Longhorn backups later
+        state: present
+
+    - name: Enable and start iscsid
+      ansible.builtin.systemd_service:
+        name: iscsid
+        enabled: true
+        state: started
+
+    - name: Check whether a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_file
+
+    - name: Reboot if needed
+      ansible.builtin.reboot:
+      when: reboot_file.stat.exists
