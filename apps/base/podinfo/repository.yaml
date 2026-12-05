@@ -1,10 +1,10 @@
 apiVersion: source.toolkit.fluxcd.io/v1
-kind: HelmRepository
+kind: OCIRepository
 metadata:
   name: podinfo
   namespace: podinfo
 spec:
   interval: 1h
+  url: oci://ghcr.io/stefanprodan/charts/podinfo
   ref:
-    branch: master
-  url: https://github.com/stefanprodan/podinfo
+    semver: "6.x"

@@ -5,12 +5,8 @@ metadata:
   namespace: podinfo
 spec:
   interval: 10m
-  chart:
-    spec:
-      chart: podinfo
-      version: "6.x"
-      sourceRef:
-        kind: HelmRepository
-        name: podinfo
+  chartRef:
+    kind: OCIRepository
+    name: podinfo
   values:
     replicaCount: 2
