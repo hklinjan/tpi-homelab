@@ -4,5 +4,7 @@ metadata:
   name: podinfo
   namespace: podinfo
 spec:
-  interval: 12h
-  url: https://stefanprodan.github.io
+  interval: 1h
+  ref:
+    branch: master
+  url: https://github.com/stefanprodan/podinfo
