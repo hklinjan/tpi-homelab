@@ -20,6 +20,7 @@
           - chrony        # correct time, needed for TLS
           - open-iscsi    # needed by Longhorn later
           - nfs-common    # needed by Longhorn backups later
+          - cryptsetup    # needed by Longhorn encrypted volumes
         state: present
 
     - name: Enable and start iscsid
@@ -27,6 +28,24 @@
         name: iscsid
         enabled: true
         state: started
+
+    - name: Load kernel modules for Longhorn now and on every boot
+      community.general.modprobe:
+        name: "{{ item }}"
+        state: present        # load it now
+        persistent: present   # write /etc/modules-load.d/<module>.conf
+      loop: [iscsi_tcp, nfs, dm_crypt]
+
+    - name: Keep multipathd away from Longhorn devices
+      ansible.builtin.blockinfile:
+        path: /etc/multipath.conf
+        create: true
+        mode: "0644"
+        block: |
+          blacklist {
+              devnode "^sd[a-z0-9]+"
+          }
+      notify: Restart multipathd
 
     - name: Check whether a reboot is required
       ansible.builtin.stat:
@@ -59,7 +78,11 @@
         opts: bind,x-systemd.requires-mounts-for=/mnt/nvme
         state: mounted          # mounts now AND writes it to /etc/fstab
       loop: [rancher, kubelet, longhorn]
-      
+
   handlers:
     - name: Reboot node
       ansible.builtin.reboot:
+    - name: Restart multipathd
+      ansible.builtin.systemd_service:
+        name: multipathd
+        state: restarted

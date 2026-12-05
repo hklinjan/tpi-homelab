@@ -28,7 +28,10 @@ flowchart TB
 - **CPU architecture:** arm64. k3s, Flux, Envoy Gateway, cert-manager and Longhorn
   all ship arm64 images; check this for any app before adding it.
 - **BMC:** used to power-cycle and reflash a node without touching the board.
-- **Storage:** Longhorn will replicate volumes across the worker NVMe drives.
+- **Storage:** Longhorn replicates volumes (3 replicas) across the NVMe drives
+  of all four nodes, including the server. Data lives in `/var/lib/longhorn`,
+  bind-mounted from `/mnt/nvme/longhorn`. Longhorn is the only StorageClass;
+  k3s's built-in `local-path` is disabled.
 
 ## Known issues
 
