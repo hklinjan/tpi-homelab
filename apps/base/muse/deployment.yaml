@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: muse
+  namespace: muse
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: muse
+  template:
+    metadata:
+      labels:
+        app: muse
+    spec:
+      containers:
+        - name: muse
+          image: ghcr.io/museofficial/muse:<version>
+          envFrom:
+            - secretRef:
+                name: muse-secret
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: muse-data

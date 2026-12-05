@@ -1,0 +1,24 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: muse
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword
+  target:
+    name: muse-secret
+  data:
+    - secretKey: DISCORD_TOKEN
+      remoteRef: 
+        key: muse/discord-bot-token
+    - secretKey: YOUTUBE_API_KEY
+      remoteRef: 
+        key: muse/youtube-api-key
+    - secretKey: SPOTIFY_CLIENT_ID
+      remoteRef: 
+        key: muse/spotify-client-id
+    - secretKey: SPOTIFY_CLIENT_SECRET
+      remoteRef: 
+        key: muse/spotify-client-secret
