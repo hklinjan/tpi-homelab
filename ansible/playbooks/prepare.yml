@@ -42,8 +42,24 @@
         path: /boot/firmware/ubuntuEnv.txt
         regexp: 'systemd\.unified_cgroup_hierarchy=0'
         replace: 'systemd.unified_cgroup_hierarchy=1'
-      notify: Reboot node                          # triggers the handler, only if changed
+      notify: Reboot node # triggers the handler, only if changed
 
+    - name: Create data folders on NVMe
+      ansible.builtin.file:
+        path: "/mnt/nvme/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [rancher, kubelet, longhorn]
+
+    - name: Bind-mount NVMe folders into /var/lib
+      ansible.posix.mount:
+        src: "/mnt/nvme/{{ item }}"
+        path: "/var/lib/{{ item }}"
+        fstype: none
+        opts: bind,x-systemd.requires-mounts-for=/mnt/nvme
+        state: mounted          # mounts now AND writes it to /etc/fstab
+      loop: [rancher, kubelet, longhorn]
+      
   handlers:
     - name: Reboot node
       ansible.builtin.reboot:
