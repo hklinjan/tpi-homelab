@@ -4,6 +4,12 @@ site_name = "tpi-homelab"
 
 nav = [
     { "Home" = "index.md" },
+    { "Architecture" = [
+        "architecture/index.md",
+        "architecture/hardware.md",
+        "architecture/network.md",
+        "architecture/gitops.md",
+    ] },
     { "Guides" = [
         "guides/index.md",
         "guides/01-ansible-setup.md",

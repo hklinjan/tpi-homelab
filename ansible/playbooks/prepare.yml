@@ -36,3 +36,14 @@
     - name: Reboot if needed
       ansible.builtin.reboot:
       when: reboot_file.stat.exists
+
+    - name: Switch kernel to cgroup v2
+      ansible.builtin.replace:
+        path: /boot/firmware/ubuntuEnv.txt
+        regexp: 'systemd\.unified_cgroup_hierarchy=0'
+        replace: 'systemd.unified_cgroup_hierarchy=1'
+      notify: Reboot node                          # triggers the handler, only if changed
+
+  handlers:
+    - name: Reboot node
+      ansible.builtin.reboot:

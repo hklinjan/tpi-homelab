@@ -1,1 +1,50 @@
 # Network
+
+All nodes sit on the home LAN (`192.168.0.0/24`); traffic into the cluster enters
+through Envoy Gateway on ports 80 and 443.
+
+```mermaid
+flowchart LR
+  client["Browser on LAN"] -- "80 / 443" --> gw["Envoy Gateway<br/>(ServiceLB on node IPs)"]
+  gw -- "HTTPRoute" --> svc["App Service"]
+  laptop["Laptop (WSL)"] -- "22 SSH" --> nodes["node1–4"]
+  laptop -- "6443 kube API" --> node2["node2 server"]
+  workers["node1,3,4 agents"] -- "6443 join / API" --> node2
+```
+
+## Addresses
+
+| Host  | IP            | Role                     |
+| ----- | ------------- | ------------------------ |
+| node1 | 192.168.0.110 | worker                   |
+| node2 | 192.168.0.188 | k3s server, API endpoint |
+| node3 | 192.168.0.180 | worker                   |
+| node4 | 192.168.0.131 | worker                   |
+
+!!! warning "IPs are DHCP leases"
+Set DHCP reservations in the router so they never change. Workers join the
+cluster through node1's IP, and the inventory depends on all four.
+
+## Ports
+
+| Port        | Where               | Used for                                  |
+| ----------- | ------------------- | ----------------------------------------- |
+| 22/tcp      | all nodes           | SSH, Ansible                              |
+| 6443/tcp    | node2               | Kubernetes API (kubectl, workers joining) |
+| 10250/tcp   | all nodes           | kubelet                                   |
+| 8472/udp    | all nodes           | Flannel VXLAN (pod network)               |
+| 80, 443/tcp | nodes via ServiceLB | Envoy Gateway ingress                     |
+
+## Ingress
+
+- **Gateway API** via Envoy Gateway: one shared `Gateway` in `envoy-gateway-system`,
+  one `HTTPRoute` per app.
+- **Load balancer:** k3s ServiceLB exposes the Envoy proxy on the node IPs.
+  Later option: MetalLB with a dedicated VIP (`--disable servicelb`).
+- **Traefik** (k3s default) is disabled.
+
+## DNS and TLS
+
+!!! todo "Decide"
+Local domain name (e.g. `*.home.<domain>`), where DNS records live, and the
+cert-manager solver (DNS-01 needed for a wildcard certificate).
