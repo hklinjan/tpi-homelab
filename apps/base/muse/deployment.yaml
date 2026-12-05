@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: muse
-          image: ghcr.io/museofficial/muse:<version>
+          image: ghcr.io/museofficial/muse:2.12.2
           envFrom:
             - secretRef:
                 name: muse-secret
