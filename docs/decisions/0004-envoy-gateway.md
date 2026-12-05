@@ -1,6 +1,6 @@
 # 0004 Envoy Gateway instead of ingress-nginx
 
-Date: 2026-12-02 · Status: accepted
+Date: 2026-12-02 · Status: proposed (planned, not implemented yet)
 
 ## Context
 Need a way to route traffic into the cluster. Want to learn the Gateway API,

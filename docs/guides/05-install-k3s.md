@@ -39,6 +39,12 @@ token: "{{ vault_k3s_token }}"
 | `k3s_version`       | pinned, so a rebuilt node joins with the same version         |
 | `api_endpoint`      | derived from the `server` group – always the real server's IP |
 | `extra_server_args` | Traefik off; Envoy Gateway comes later through Flux           |
+
+!!! note "Changed later"
+    `extra_server_args` is now
+    `--disable traefik --disable local-storage --node-taint node-role.kubernetes.io/control-plane:NoSchedule`:
+    `local-path` is replaced by Longhorn and the server is kept free of
+    ordinary workloads – see [07 – Longhorn](07-longhorn.md#3-disable-local-path).
 | `token`             | join secret, from the vault                                   |
 
 Flannel (the k3s default CNI) stays on – see [ADR 0008](../decisions/0008-keep-flannel.md).

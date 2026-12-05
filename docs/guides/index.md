@@ -9,5 +9,7 @@ How the cluster was built, in order. Each guide ends with a checkpoint and what 
 | 03 | [SSH access and first contact](03-ssh-access.md) | done |
 | 04 | [Prepare the nodes](04-prepare-nodes.md) | done |
 | 05 | [Install k3s](05-install-k3s.md) | done |
-| 06 | Bootstrap Flux | next |
-| 07 | Envoy Gateway | planned |
+| 06 | Bootstrap Flux | done – guide to write |
+| 07 | [Longhorn storage](07-longhorn.md) | done |
+| 08 | [External Secrets with 1Password](08-external-secrets.md) | done |
+| 09 | Envoy Gateway | planned |

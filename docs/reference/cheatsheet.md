@@ -27,6 +27,25 @@ Run from `ansible/`.
 | Edit            | `uv run ansible-vault edit <file>`             |
 | Check encrypted | `head -1 <file>` → `$ANSIBLE_VAULT;1.1;AES256` |
 
+## Longhorn
+
+| Task               | Command                                                              |
+| ------------------ | -------------------------------------------------------------------- |
+| Release status     | `flux get hr -n longhorn-system`                                     |
+| Nodes and disks    | `kubectl -n longhorn-system get nodes.longhorn.io`                   |
+| Volumes            | `kubectl -n longhorn-system get volumes.longhorn.io`                 |
+| UI                 | `kubectl -n longhorn-system port-forward svc/longhorn-frontend 8080:80` |
+| Node preflight     | `longhornctl check preflight --kube-config ~/.kube/config`           |
+
+## External Secrets
+
+| Task                | Command                                                                          |
+| ------------------- | -------------------------------------------------------------------------------- |
+| Store healthy?      | `kubectl get clustersecretstore`                                                 |
+| All ExternalSecrets | `kubectl get externalsecret -A`                                                  |
+| Why not syncing     | `kubectl describe externalsecret <name> -n <ns>`                                 |
+| Sync now            | `kubectl annotate externalsecret <name> -n <ns> force-sync=$(date +%s) --overwrite` |
+
 ## SSH
 
 | Task                | Command                                              |

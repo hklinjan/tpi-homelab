@@ -9,8 +9,10 @@ New ADRs start from `0000-template.md`.
 | [0001](0001-k3s-single-server.md)     | k3s with 1 server and 3 workers                         | accepted |
 | [0002](0002-ansible-for-nodes.md)     | Ansible for node setup and k3s install                  | accepted |
 | [0003](0003-flux-helm-gitops.md)      | Flux and Helm for GitOps                                | accepted |
-| [0004](0004-envoy-gateway.md)         | Envoy Gateway instead of ingress-nginx                  | accepted |
+| [0004](0004-envoy-gateway.md)         | Envoy Gateway instead of ingress-nginx                  | proposed |
 | [0005](0005-zensical-docs.md)         | Zensical documentation in the repo                      | accepted |
 | [0006](0006-secrets-ansible-vault.md) | Ansible secrets in ansible-vault, password in 1Password | accepted |
 | [0007](0007-ansible-via-uv.md)        | Ansible pinned as a uv dev dependency                   | accepted |
 | [0008](0008-keep-flannel.md)          | Keep Flannel as the CNI                                 | accepted |
+| [0009](0009-longhorn-storage.md)      | Longhorn as the only storage                            | accepted |
+| [0010](0010-external-secrets-1password.md) | External Secrets Operator with 1Password           | accepted |

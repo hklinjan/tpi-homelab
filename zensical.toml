@@ -17,6 +17,8 @@ nav = [
         "guides/03-ssh-access.md",
         "guides/04-prepare-nodes.md",
         "guides/05-install-k3s.md",
+        "guides/07-longhorn.md",
+        "guides/08-external-secrets.md",
     ] },
     { "Runbooks" = [
         "runbooks/index.md",
@@ -27,6 +29,7 @@ nav = [
         "runbooks/upgrade-k3s.md",
         "runbooks/restore-laptop-access.md",
         "runbooks/rotate-sudo-password.md",
+        "runbooks/onepassword-token.md",
     ] },
     { "Reference" = [
         "reference/nodes.md",
@@ -42,6 +45,8 @@ nav = [
         "decisions/0006-secrets-ansible-vault.md",
         "decisions/0007-ansible-via-uv.md",
         "decisions/0008-keep-flannel.md",
+        "decisions/0009-longhorn-storage.md",
+        "decisions/0010-external-secrets-1password.md",
     ] },
 ]
 
@@ -63,7 +68,7 @@ features = [
     "content.footnote.tooltips",
     "content.tabs.link",
     "content.tooltips",
-    # "header.autohide",
+    "header.autohide",
     # "navigation.expand",
     "navigation.footer",
     "navigation.indexes",

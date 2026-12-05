@@ -8,7 +8,7 @@ well on ARM and is simple to operate while learning.
 
 ## Decision
 Use k3s with one server (control plane) and three agents (workers), using the
-default SQLite datastore. Traefik is disabled; ingress comes from Envoy Gateway (0004).
+default SQLite datastore. Traefik is disabled; ingress will come from Envoy Gateway (0004, planned).
 
 ## Consequences
 + Light on resources, single binary, arm64 supported

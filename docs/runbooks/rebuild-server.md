@@ -34,8 +34,10 @@ The agents only trust the old server, so rebuild the whole cluster.
    uv run ansible-playbook playbooks/site.yml
    ```
 3. Get a fresh kubeconfig → [Restore laptop access](restore-laptop-access.md), step 6.
-4. Once Flux is set up: `flux bootstrap ...` brings back everything defined in Git.
+4. `flux bootstrap ...` brings back everything defined in Git.
    Data in persistent volumes is only back if it was backed up.
+5. Recreate the 1Password token Secret – it's not in Git →
+   [Recreate the 1Password token](onepassword-token.md).
 
 !!! success "Done when"
     `kubectl get nodes` shows 4 nodes `Ready`, tpi-node-2 as `control-plane`.

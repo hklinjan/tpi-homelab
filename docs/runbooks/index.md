@@ -12,5 +12,6 @@ numbered, copy-paste. Each ends with a "Done when" check.
 | New k3s version | [Upgrade k3s](upgrade-k3s.md) |
 | WSL reset or new laptop | [Restore laptop access](restore-laptop-access.md) |
 | Change a node's password | [Rotate a node's sudo password](rotate-sudo-password.md) |
+| Fresh cluster, or rotate the ESO token | [Recreate the 1Password token](onepassword-token.md) |
 
 All commands run from `ansible/` in WSL unless a step says otherwise.

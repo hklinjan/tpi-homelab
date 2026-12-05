@@ -57,6 +57,11 @@ in one idempotent playbook.
       ansible.builtin.reboot:
 ```
 
+!!! note "Added later"
+    The playbook also bind-mounts NVMe folders into `/var/lib` and prepares
+    the nodes for Longhorn (`cryptsetup`, kernel modules, multipathd
+    blacklist) – see [07 – Longhorn](07-longhorn.md#1-node-prerequisites-ansible).
+
 ## Concepts
 
 | Concept                    | Meaning                                                                     |
