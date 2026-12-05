@@ -29,8 +29,5 @@ Prepare node os image by downloading the **ubuntu-22.04-3 server image**
 A node failed to boot because its ext4 filesystem was larger than its NVMe
 partition (`bad geometry`).
 
-!!! todo "Fill in"
-The fix that worked for tpi-node-3, as copy-paste commands.
-
 !!! success "Done when"
 `ssh ubuntu@<ip>` works and the node has its reserved IP.
