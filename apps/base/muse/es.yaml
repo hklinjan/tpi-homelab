@@ -3,7 +3,7 @@ kind: ExternalSecret
 metadata:
   name: muse
 spec:
-  refreshInterval: 1h
+  refreshInterval: 8h
   secretStoreRef:
     kind: ClusterSecretStore
     name: onepassword
