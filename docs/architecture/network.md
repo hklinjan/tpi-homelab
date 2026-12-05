@@ -7,30 +7,32 @@ through Envoy Gateway on ports 80 and 443.
 flowchart LR
   client["Browser on LAN"] -- "80 / 443" --> gw["Envoy Gateway<br/>(ServiceLB on node IPs)"]
   gw -- "HTTPRoute" --> svc["App Service"]
-  laptop["Laptop (WSL)"] -- "22 SSH" --> nodes["node1–4"]
-  laptop -- "6443 kube API" --> node2["node2 server"]
-  workers["node1,3,4 agents"] -- "6443 join / API" --> node2
+  laptop["Laptop (WSL)"] -- "22 SSH" --> nodes["tpi-node-1–4"]
+  laptop -- "6443 kube API" --> srv["tpi-node-2 server"]
+  workers["tpi-node-1, 3, 4 agents"] -- "6443 join / API" --> srv
 ```
 
 ## Addresses
 
-| Host  | IP            | Role                     |
-| ----- | ------------- | ------------------------ |
-| node1 | 192.168.0.110 | worker                   |
-| node2 | 192.168.0.188 | k3s server, API endpoint |
-| node3 | 192.168.0.180 | worker                   |
-| node4 | 192.168.0.131 | worker                   |
+Verify the IP per name against `inventory/hosts.yml`.
+
+| Host       | IP            | Role                     |
+| ---------- | ------------- | ------------------------ |
+| tpi-node-1 | 192.168.0.110 | worker                   |
+| tpi-node-2 | 192.168.0.188 | k3s server, API endpoint |
+| tpi-node-3 | 192.168.0.180 | worker                   |
+| tpi-node-4 | 192.168.0.131 | worker                   |
 
 !!! warning "IPs are DHCP leases"
 Set DHCP reservations in the router so they never change. Workers join the
-cluster through node1's IP, and the inventory depends on all four.
+cluster through tpi-node-2's IP, and the inventory depends on all four.
 
 ## Ports
 
 | Port        | Where               | Used for                                  |
 | ----------- | ------------------- | ----------------------------------------- |
 | 22/tcp      | all nodes           | SSH, Ansible                              |
-| 6443/tcp    | node2               | Kubernetes API (kubectl, workers joining) |
+| 6443/tcp    | tpi-node-2          | Kubernetes API (kubectl, workers joining) |
 | 10250/tcp   | all nodes           | kubelet                                   |
 | 8472/udp    | all nodes           | Flannel VXLAN (pod network)               |
 | 80, 443/tcp | nodes via ServiceLB | Envoy Gateway ingress                     |

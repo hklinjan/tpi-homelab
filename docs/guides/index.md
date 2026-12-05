@@ -7,7 +7,7 @@ How the cluster was built, in order. Each guide ends with a checkpoint and what 
 | 01 | [Ansible setup](01-ansible-setup.md) | done |
 | 02 | [Secrets with ansible-vault](02-secrets-ansible-vault.md) | done |
 | 03 | [SSH access and first contact](03-ssh-access.md) | done |
-| 04 | Prepare nodes (`prepare.yml`) | next |
-| 05 | Install k3s | planned |
-| 06 | Bootstrap Flux | planned |
+| 04 | [Prepare the nodes](04-prepare-nodes.md) | done |
+| 05 | [Install k3s](05-install-k3s.md) | done |
+| 06 | Bootstrap Flux | next |
 | 07 | Envoy Gateway | planned |

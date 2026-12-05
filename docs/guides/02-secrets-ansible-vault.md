@@ -4,9 +4,9 @@
 vault password backed up in 1Password.
 
 !!! info "What ansible-vault is"
-    `ansible-vault` ships with Ansible – no server to run. It encrypts a YAML file
-    with AES-256 using one password, and Ansible decrypts it automatically during
-    a run. It is **not** HashiCorp Vault.
+`ansible-vault` ships with Ansible – no server to run. It encrypts a YAML file
+with AES-256 using one password, and Ansible decrypts it automatically during
+a run. It is **not** HashiCorp Vault.
 
 ## 1. Generate the k3s token
 
@@ -34,8 +34,8 @@ vault_password_file = ~/.ansible/vault_pass.txt
 ## 3. Back up the vault password in 1Password
 
 !!! danger "Lose this password, lose the vault"
-    WSL resets or reinstalls wipe `~/.ansible/`. Without the password,
-    `vault.yml` cannot be decrypted.
+WSL resets or reinstalls wipe `~/.ansible/`. Without the password,
+`vault.yml` cannot be decrypted.
 
 Stored in 1Password as **tpi-homelab ansible-vault**. Via CLI:
 
@@ -52,17 +52,17 @@ credentials in one vault per node.
 **Cluster secrets:**
 
 ```bash
-uv run ansible-vault create inventory/group_vars/k3s/vault.yml
+uv run ansible-vault create inventory/group_vars/k3s_cluster/vault.yml
 ```
 
 ```yaml
 vault_k3s_token: "<token from step 1>"
 ```
 
-**Per-node credentials** – one file for each of node1–node4:
+**Per-node credentials** – one file for each of tpi-node-1–tpi-node-4:
 
 ```bash
-uv run ansible-vault create inventory/host_vars/node1/vault.yml
+uv run ansible-vault create inventory/host_vars/tpi-node-1/vault.yml
 ```
 
 ```yaml
@@ -73,24 +73,24 @@ vault_become_password: "<sudo password for this node>"
 Ansible picks the right `host_vars/` file for each node automatically.
 
 !!! note "Why per node"
-    The repo layout is the same whatever the passwords are, so it reveals nothing
-    about how they relate, and a single node's password can be rotated on its own.
+The repo layout is the same whatever the passwords are, so it reveals nothing
+about how they relate, and a single node's password can be rotated on its own.
 
 ## Everyday commands
 
-| Task | Command |
-|---|---|
-| View | `uv run ansible-vault view <vault file>` |
-| Edit | `uv run ansible-vault edit <vault file>` |
-| Pick an editor | `export EDITOR=nano` |
+| Task           | Command                                  |
+| -------------- | ---------------------------------------- |
+| View           | `uv run ansible-vault view <vault file>` |
+| Edit           | `uv run ansible-vault edit <vault file>` |
+| Pick an editor | `export EDITOR=nano`                     |
 
 ## Committing the vault
 
-| File | Commit? |
-|---|---|
-| `inventory/group_vars/k3s/vault.yml` | yes – encrypted |
-| `inventory/host_vars/*/vault.yml` | yes – encrypted |
-| `~/.ansible/vault_pass.txt` | never – outside the repo |
+| File                                         | Commit?                  |
+| -------------------------------------------- | ------------------------ |
+| `inventory/group_vars/k3s_cluster/vault.yml` | yes – encrypted          |
+| `inventory/host_vars/*/vault.yml`            | yes – encrypted          |
+| `~/.ansible/vault_pass.txt`                  | never – outside the repo |
 
 Before the first commit, confirm every vault file is encrypted:
 
@@ -104,7 +104,7 @@ A plain-text version, once committed, stays in Git history forever.
 ## Checkpoint
 
 ```bash
-uv run ansible node1 -m debug -a "msg={{ token | length }}"
+uv run ansible tpi-node-1 -m debug -a "msg={{ token | length }}"
 ```
 
 prints `64` – the vault decrypts and the token is wired up.

@@ -13,7 +13,7 @@ flowchart LR
     apps["Apps"]
     flux --> infra --> apps
   end
-  nodes["node1 server<br/>node2–4 workers"]
+  nodes["tpi-node-2 server<br/>tpi-node-1, 3, 4 workers"]
 
   laptop -- "git push" --> git
   git -- "pulls" --> flux
@@ -23,12 +23,12 @@ flowchart LR
 
 ## Layers
 
-| Layer | Tool | Owns | Details |
-|---|---|---|---|
-| Hardware | Turing Pi 2 + RK1 | boards, storage, BMC | [Hardware](hardware.md) |
-| Network | router, DHCP, Envoy Gateway | IPs, ports, ingress | [Network](network.md) |
-| Machines & k3s | Ansible | OS prep, k3s install, joining nodes | [Guides](../guides/index.md) |
-| Inside the cluster | Flux + Helm | infrastructure and apps | [GitOps](gitops.md) |
+| Layer              | Tool                        | Owns                                | Details                      |
+| ------------------ | --------------------------- | ----------------------------------- | ---------------------------- |
+| Hardware           | Turing Pi 2 + RK1           | boards, storage, BMC                | [Hardware](hardware.md)      |
+| Network            | router, DHCP, Envoy Gateway | IPs, ports, ingress                 | [Network](network.md)        |
+| Machines & k3s     | Ansible                     | OS prep, k3s install, joining nodes | [Guides](../guides/index.md) |
+| Inside the cluster | Flux + Helm                 | infrastructure and apps             | [GitOps](gitops.md)          |
 
 ## Principles
 

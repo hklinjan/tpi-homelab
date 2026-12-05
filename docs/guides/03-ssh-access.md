@@ -21,8 +21,8 @@ ssh-keyscan -t ed25519 192.168.0.110 192.168.0.188 192.168.0.180 192.168.0.131 \
 ```
 
 !!! warning "Don't disable host key checking"
-    `host_key_checking = False` hides the warning that tells you you're talking
-    to the wrong machine.
+`host_key_checking = False` hides the warning that tells you you're talking
+to the wrong machine.
 
 ## 3. Copy the key to every node
 
@@ -51,12 +51,12 @@ uv run ansible all -b -a "whoami"     # 4x "root"
 
 ## Errors I hit
 
-| Error | Cause | Fix |
-|---|---|---|
-| `ssh_askpass: exec(/usr/bin/ssh-askpass): No such file` + `Host key verification failed` | host keys not yet trusted; WSL has no GUI prompt | step 2 |
-| `Permission denied (publickey,password)` | WSL key not on the nodes | step 3, run from inside WSL |
-| `discovered Python interpreter at /usr/bin/python3.10` warning | Ansible guessing the interpreter | `ansible_python_interpreter: /usr/bin/python3` in `main.yml` |
-| `CryptographyDeprecationWarning: DSA is deprecated` | library notice, harmless | optional: `export PYTHONWARNINGS="ignore:DSA is deprecated"` |
+| Error                                                                                    | Cause                                            | Fix                                                          |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
+| `ssh_askpass: exec(/usr/bin/ssh-askpass): No such file` + `Host key verification failed` | host keys not yet trusted; WSL has no GUI prompt | step 2                                                       |
+| `Permission denied (publickey,password)`                                                 | WSL key not on the nodes                         | step 3, run from inside WSL                                  |
+| `discovered Python interpreter at /usr/bin/python3.10` warning                           | Ansible guessing the interpreter                 | `ansible_python_interpreter: /usr/bin/python3` in `main.yml` |
+| `CryptographyDeprecationWarning: DSA is deprecated`                                      | library notice, harmless                         | optional: `export PYTHONWARNINGS="ignore:DSA is deprecated"` |
 
 ## Notes
 
