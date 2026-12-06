@@ -5,8 +5,6 @@ metadata:
   namespace: envoy-gateway-system
 spec:
   interval: 30m
-  dependsOn:
-    - name: envoy-gateway-crds
   chartRef:
     kind: OCIRepository
     name: envoy-gateway
@@ -17,7 +15,7 @@ spec:
     remediation:
       retries: 3
   values:
-    # CRDs come from the envoy-gateway-crds release (Envoy's) and k3s (Gateway API).
+    # CRDs come from Flux Kustomization infra-crds (Envoy's) and k3s (Gateway API).
     crds:
       enabled: false
 

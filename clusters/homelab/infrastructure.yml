@@ -1,9 +1,44 @@
+# Envoy Gateway's own CRDs (EnvoyProxy, ClientTrafficPolicy, ...), applied as
+# plain YAML straight from the gateway-helm chart artifact.
+# Not a HelmRelease: the CRDs are too big for Helm's release Secret (1 MiB).
+# The Gateway API CRDs (Gateway, HTTPRoute, ...) are owned by k3s, not Flux.
+# Keep the tag in step with infrastructure/controllers/envoy-gateway/repository.yaml.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: envoy-gateway-crds
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: oci://docker.io/envoyproxy/gateway-helm
+  ref:
+    tag: "1.10.0"
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: extract
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: infra-crds
+  namespace: flux-system
+spec:
+  interval: 1h
+  path: ./gateway-helm/charts/crds/crds/generated
+  prune: false # removing a CRD deletes every object of that kind
+  wait: true
+  sourceRef:
+    kind: OCIRepository
+    name: envoy-gateway-crds
+---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: infra-controllers
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: infra-crds
   interval: 1h
   path: ./infrastructure/controllers
   prune: true

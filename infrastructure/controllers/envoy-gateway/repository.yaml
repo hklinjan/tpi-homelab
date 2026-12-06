@@ -1,19 +1,7 @@
-# Envoy publishes its charts only as OCI artifacts, so each chart is its own
-# OCIRepository and the HelmReleases use chartRef instead of chart.spec.
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-  name: envoy-gateway-crds
-  namespace: envoy-gateway-system
-spec:
-  interval: 1h
-  url: oci://docker.io/envoyproxy/gateway-crds-helm
-  ref:
-    tag: "1.10.0"
-  layerSelector:
-    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
-    operation: copy
----
+# Envoy publishes its charts only as OCI artifacts, so the HelmRelease uses
+# chartRef instead of chart.spec.
+# Keep the tag in step with OCIRepository envoy-gateway-crds in
+# clusters/homelab/infrastructure.yml (the CRDs for this version).
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
