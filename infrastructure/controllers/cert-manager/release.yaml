@@ -1,0 +1,49 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: cert-manager
+      version: "v1.21.3"
+      sourceRef:
+        kind: HelmRepository
+        name: jetstack
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    crds:
+      enabled: true
+      keep: true # CRDs (and so every Certificate) survive an uninstall
+
+    # Lets cert-manager read Gateways: a Gateway annotated with
+    # cert-manager.io/cluster-issuer gets a Certificate per HTTPS listener.
+    config:
+      apiVersion: controller.config.cert-manager.io/v1alpha1
+      kind: ControllerConfiguration
+      gatewayAPI:
+        enabled: true
+
+    # All cert-manager pods run on the server, like the other infra controllers.
+    nodeSelector: &cp
+      node-role.kubernetes.io/control-plane: "true"
+    tolerations: &tol
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+    webhook:
+      nodeSelector: *cp
+      tolerations: *tol
+    cainjector:
+      nodeSelector: *cp
+      tolerations: *tol
+    startupapicheck:
+      nodeSelector: *cp
+      tolerations: *tol

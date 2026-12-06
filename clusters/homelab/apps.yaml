@@ -11,4 +11,4 @@ spec:
     kind: GitRepository
     name: flux-system
   dependsOn:
-    - name: infra-controllers
+    - name: infra-configs # the Gateway and issuers apps attach to (implies controllers)

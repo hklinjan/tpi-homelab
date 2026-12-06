@@ -1,0 +1,45 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: envoy-gateway
+  namespace: envoy-gateway-system
+spec:
+  interval: 30m
+  dependsOn:
+    - name: envoy-gateway-crds
+  chartRef:
+    kind: OCIRepository
+    name: envoy-gateway
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    # CRDs come from the envoy-gateway-crds release (Envoy's) and k3s (Gateway API).
+    crds:
+      enabled: false
+
+    # The controller runs on the server, like the other infra controllers.
+    # The Envoy proxy pods that carry traffic are configured separately
+    # (EnvoyProxy in infrastructure/configs/gateway) and run on the workers.
+    deployment:
+      pod:
+        nodeSelector: &cp
+          node-role.kubernetes.io/control-plane: "true"
+        tolerations: &tol
+          - key: node-role.kubernetes.io/control-plane
+            operator: Exists
+            effect: NoSchedule
+      envoyGateway:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+    certgen:
+      job:
+        nodeSelector: *cp
+        tolerations: *tol

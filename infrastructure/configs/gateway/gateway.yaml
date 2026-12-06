@@ -1,0 +1,32 @@
+# The one shared Gateway. Apps attach an HTTPRoute with
+#   parentRefs: [{ name: homelab, namespace: envoy-gateway-system, sectionName: https }]
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: homelab
+  namespace: envoy-gateway-system
+  annotations:
+    # cert-manager creates a Certificate for each HTTPS listener below
+    # (dnsNames = listener hostname, secret = certificateRefs name).
+    cert-manager.io/cluster-issuer: homelab-ca
+spec:
+  gatewayClassName: envoy
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same # only the HTTPS redirect lives here
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.lab.internal"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: wildcard-lab-internal-tls
+      allowedRoutes:
+        namespaces:
+          from: All

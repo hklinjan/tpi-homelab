@@ -46,6 +46,17 @@ Run from `ansible/`.
 | Why not syncing     | `kubectl describe externalsecret <name> -n <ns>`                                 |
 | Sync now            | `kubectl annotate externalsecret <name> -n <ns> force-sync=$(date +%s) --overwrite` |
 
+## Gateway and certificates
+
+| Task                | Command                                                                          |
+| ------------------- | -------------------------------------------------------------------------------- |
+| Gateway status      | `kubectl get gateway -n envoy-gateway-system`                                     |
+| All routes          | `kubectl get httproute -A`                                                       |
+| Why route not working | `kubectl describe httproute <name> -n <ns>`                                    |
+| Certificates        | `kubectl get certificate -A`                                                     |
+| Why cert not ready  | `kubectl describe certificate <name> -n <ns>`                                    |
+| Export CA cert      | `kubectl -n cert-manager get secret homelab-ca -o jsonpath='{.data.ca\.crt}' \| base64 -d > homelab-ca.crt` |
+
 ## SSH
 
 | Task                | Command                                              |

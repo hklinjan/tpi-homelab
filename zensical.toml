@@ -19,6 +19,7 @@ nav = [
         "guides/05-install-k3s.md",
         "guides/07-longhorn.md",
         "guides/08-external-secrets.md",
+        "guides/09-envoy-gateway.md",
     ] },
     { "Runbooks" = [
         "runbooks/index.md",
@@ -47,6 +48,7 @@ nav = [
         "decisions/0008-keep-flannel.md",
         "decisions/0009-longhorn-storage.md",
         "decisions/0010-external-secrets-1password.md",
+        "decisions/0011-private-ca-lab-internal.md",
     ] },
 ]
 

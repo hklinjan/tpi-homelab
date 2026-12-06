@@ -1,0 +1,25 @@
+# How Envoy Gateway runs the proxy pods (data plane) for Gateways of the
+# "envoy" GatewayClass.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: homelab
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 1
+        container:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      envoyService:
+        type: LoadBalancer # k3s ServiceLB publishes it on every node IP, ports 80/443
+        # Cluster: any node IP works, whichever node the proxy pod is on.
+        # (Local would keep client IPs but only answer on that one node.)
+        externalTrafficPolicy: Cluster

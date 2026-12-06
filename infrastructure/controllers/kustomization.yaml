@@ -3,3 +3,5 @@ kind: Kustomization
 resources:
   - longhorn
   - external-secrets
+  - cert-manager
+  - envoy-gateway

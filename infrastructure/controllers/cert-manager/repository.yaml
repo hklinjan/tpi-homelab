@@ -1,0 +1,10 @@
+# Official cert-manager chart repo. Jetstack created cert-manager; the project
+# is now CNCF-owned but still publishes its charts here.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: jetstack
+  namespace: cert-manager
+spec:
+  interval: 1h
+  url: https://charts.jetstack.io
