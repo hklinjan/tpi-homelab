@@ -21,6 +21,8 @@ spec:
           envFrom:
             - secretRef:
                 name: muse-secret
+            - configMapRef:
+                name: muse-config
           volumeMounts:
             - name: data
               mountPath: /data
