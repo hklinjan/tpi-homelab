@@ -1,0 +1,54 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nats
+  namespace: nats
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: nats
+      version: "2.15.3"
+      sourceRef:
+        kind: HelmRepository
+        name: nats
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    config:
+      cluster:
+        enabled: true
+        replicas: 3              # one per worker; JetStream needs 3 for R3 streams
+      jetstream:
+        enabled: true
+        fileStore:
+          pvc:
+            size: 10Gi
+            storageClassName: longhorn-single
+        memoryStore:
+          enabled: true
+          maxSize: 512Mi         # node-3/4 only have 8 GB
+      monitor:
+        enabled: true            # :8222 /healthz, /jsz
+
+    podTemplate:
+      topologySpreadConstraints:
+        kubernetes.io/hostname:
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
+
+    container:
+      merge:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            memory: 1Gi
+
+    natsBox:
+      enabled: true              # handy CLI pod for testing
