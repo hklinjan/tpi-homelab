@@ -23,7 +23,6 @@ spec:
       reportingEnabled: false
       retention: 72h
       receivers:
-        jaeger: null
         otlp:
           protocols:
             grpc:

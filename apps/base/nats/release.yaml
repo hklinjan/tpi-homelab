@@ -52,3 +52,8 @@ spec:
 
     natsBox:
       enabled: true              # handy CLI pod for testing
+
+    promExporter:
+      enabled: true              # prometheus-nats-exporter sidecar on :7777
+      podMonitor:
+        enabled: true            # scraped by Prometheus (any namespace, no label needed)
