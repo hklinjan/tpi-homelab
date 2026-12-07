@@ -5,6 +5,7 @@ resources:
   - es.yaml
   - pvc.yaml
   - deployment.yaml
+  - configmap.yaml
 transformers:
   - |-
     apiVersion: builtin
