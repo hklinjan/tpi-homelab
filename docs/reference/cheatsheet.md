@@ -57,6 +57,21 @@ Run from `ansible/`.
 | Why cert not ready  | `kubectl describe certificate <name> -n <ns>`                                    |
 | Export CA cert      | `kubectl -n cert-manager get secret homelab-ca -o jsonpath='{.data.ca\.crt}' \| base64 -d > homelab-ca.crt` |
 
+## Monitoring
+
+| Task                  | Command                                                                     |
+| --------------------- | --------------------------------------------------------------------------- |
+| Release status        | `flux get hr -n monitoring`                                                 |
+| Pods and nodes        | `kubectl -n monitoring get pods -o wide`                                    |
+| Grafana               | `https://grafana.lab.internal` (login in 1Password: `grafana-admin`)        |
+| Prometheus targets    | `kubectl -n monitoring port-forward svc/kps-prometheus 9090` → `/targets`   |
+| Alertmanager          | `kubectl -n monitoring port-forward svc/kps-alertmanager 9093`              |
+| Alloy UI              | `kubectl -n monitoring port-forward ds/alloy 12345`                         |
+| Alloy errors          | `kubectl -n monitoring logs ds/alloy -c alloy --tail=50`                    |
+| Format Alloy config   | `docker run --rm -v "$PWD/infrastructure/monitoring/alloy:/work" -w /work grafana/alloy:v1.22.0 fmt -w config.alloy` |
+| All monitors          | `kubectl get servicemonitor,podmonitor -A`                                  |
+| OTLP endpoint (apps)  | `alloy.monitoring.svc:4317` (gRPC), `:4318` (HTTP)                          |
+
 ## SSH
 
 | Task                | Command                                              |

@@ -20,6 +20,7 @@ nav = [
         "guides/07-longhorn.md",
         "guides/08-external-secrets.md",
         "guides/09-envoy-gateway.md",
+        "guides/10-observability.md",
     ] },
     { "Runbooks" = [
         "runbooks/index.md",
@@ -49,6 +50,8 @@ nav = [
         "decisions/0009-longhorn-storage.md",
         "decisions/0010-external-secrets-1password.md",
         "decisions/0011-private-ca-lab-internal.md",
+        "decisions/0012-grafana-observability-stack.md",
+        "decisions/0013-single-replica-storage.md",
     ] },
 ]
 

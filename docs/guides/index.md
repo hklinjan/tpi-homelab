@@ -13,3 +13,4 @@ How the cluster was built, in order. Each guide ends with a checkpoint and what 
 | 07 | [Longhorn storage](07-longhorn.md) | done |
 | 08 | [External Secrets with 1Password](08-external-secrets.md) | done |
 | 09 | [Envoy Gateway and cert-manager](09-envoy-gateway.md) | in progress |
+| 10 | [Observability: metrics, logs and traces](10-observability.md) | in progress |

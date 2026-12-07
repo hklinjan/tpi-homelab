@@ -17,3 +17,5 @@ New ADRs start from `0000-template.md`.
 | [0009](0009-longhorn-storage.md)      | Longhorn as the only storage                            | accepted |
 | [0010](0010-external-secrets-1password.md) | External Secrets Operator with 1Password           | accepted |
 | [0011](0011-private-ca-lab-internal.md) | Private CA and lab.internal until there is a real domain | accepted |
+| [0012](0012-grafana-observability-stack.md) | Prometheus, Loki, Tempo and Alloy, without Mimir | accepted |
+| [0013](0013-single-replica-storage.md) | Single-replica Longhorn volumes for self-replicating or disposable data | accepted |
