@@ -23,6 +23,9 @@ Prepare node os image by downloading the **ubuntu-22.04-3 server image**
    ```bash
    ip -4 addr show
    ```
+   And that the reservation belongs to this slot: the IP should stop answering
+   when you power this slot off from the BMC
+   ([details](../architecture/hardware.md#check-which-module-is-in-which-slot)).
 
 ## Known issue: `bad geometry` on NVMe
 

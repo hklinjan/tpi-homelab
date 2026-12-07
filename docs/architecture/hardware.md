@@ -37,3 +37,19 @@ flowchart TB
 
 - A node failed to boot because its ext4 filesystem was larger than its NVMe
   partition ("bad geometry"). Fix belongs in the flash runbook.
+- Slots 1 and 2 once had each other's DHCP reservations, so the k3s server ran
+  on the 32 GB module in slot 1. Fixed by swapping the reservations and
+  rebuilding. See [Nodes](../reference/nodes.md).
+
+## Check which module is in which slot
+
+The OS (eMMC), RAM and MAC are all on the RK1 module; only the NVMe stays with
+the slot. So check the slot ↔ IP mapping before installing k3s:
+
+1. Power one slot off from the BMC:
+   ```bash
+   tpi power off --node 1
+   ```
+2. Ping every node IP. The one that stops answering is in that slot.
+3. Power it back on (`tpi power on --node 1`) and repeat for the other slots.
+4. Cross-check the memory: `free -g` on each IP should match the table above.
