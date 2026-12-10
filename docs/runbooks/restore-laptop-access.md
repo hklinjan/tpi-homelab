@@ -37,14 +37,13 @@
    uv run ansible all -b -a whoami
    ```
 
-6. Get the kubeconfig from the server (tpi-node-2):
+6. Get the kubeconfig from the server (tpi-node-2) into WSL and Windows:
    ```bash
-   mkdir -p ~/.kube
-   ssh ubuntu@<tpi-node-2-ip> "sudo cat /etc/rancher/k3s/k3s.yaml" > ~/.kube/config
-   sed -i 's/127.0.0.1/<tpi-node-2-ip>/' ~/.kube/config
-   chmod 600 ~/.kube/config
+   uv run ansible-playbook playbooks/kubeconfig.yml
    ```
-   Or rerun `uv run ansible-playbook playbooks/site.yml`, which copies it too.
+   This merges the `k3s-ansible` context into `~/.kube/config` and
+   `%USERPROFILE%\.kube\config`, keeping other contexts. Each changed file is
+   backed up to `config.bak`. `site.yml` runs it at the end too.
 
 !!! success "Done when"
     `uv run ansible all -m ping` returns 4 pongs and `kubectl get nodes` works from WSL.

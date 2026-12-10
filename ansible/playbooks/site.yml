@@ -1,2 +1,5 @@
 - name: Install k3s
   ansible.builtin.import_playbook: k3s.orchestration.site
+
+- name: Export kubeconfig to WSL and Windows
+  ansible.builtin.import_playbook: kubeconfig.yml
