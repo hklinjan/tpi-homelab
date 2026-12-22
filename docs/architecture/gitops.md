@@ -38,7 +38,7 @@ flowchart LR
   crds["infra-crds<br/>Envoy Gateway CRDs"] --> c["infra-controllers<br/>Longhorn, ESO, cert-manager,<br/>Envoy Gateway, operator CRDs"]
   c --> cfg["infra-configs<br/>ClusterSecretStore, issuers,<br/>Gateway, StorageClasses"]
   cfg --> mon["infra-monitoring<br/>Prometheus, Grafana,<br/>Loki, Tempo, Alloy"]
-  cfg --> a["apps<br/>muse, headlamp, nats"]
+  cfg --> a["apps<br/>muse, radar, nats"]
 ```
 
 Each step needs what the one before installs: CRDs before the controllers that

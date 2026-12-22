@@ -1,0 +1,72 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: radar
+  namespace: radar
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: radar
+      version: "1.24.1"
+      sourceRef:
+        kind: HelmRepository
+        name: skyhook
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    # No login: anyone who reaches https://radar.lab.internal acts as Radar's
+    # ServiceAccount. So that account is kept to read-only, plus reconcile and
+    # suspend/resume on Flux objects. Revisit (auth.mode: oidc) once Dex or
+    # another OIDC provider exists.
+    auth:
+      mode: none
+
+    rbac:
+      secretAccess: none # never read Secrets
+      helm: false # no Helm install/upgrade/rollback through Radar
+      podExec: false
+      portForward: false
+      traffic: false # no Hubble or Calico in this cluster
+      additionalRules:
+        # Reconcile (annotation) and suspend/resume (spec.suspend) buttons.
+        - apiGroups:
+            - source.toolkit.fluxcd.io
+            - kustomize.toolkit.fluxcd.io
+            - helm.toolkit.fluxcd.io
+            - notification.toolkit.fluxcd.io
+          resources: ["*"]
+          verbs: ["patch"]
+    disableExec: true
+    disableHelmWrite: true
+    disableSelfUpgrade: true
+    mcp:
+      enabled: false # AI tool server; off while there is no auth
+
+    usageReporting:
+      enabled: false
+    hideCloudHints: true
+
+    # CPU/memory charts per workload.
+    traffic:
+      prometheusUrl: http://kps-prometheus.monitoring.svc:9090
+
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: homelab
+          namespace: envoy-gateway-system
+          sectionName: https
+      hostnames:
+        - radar.lab.internal
+
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi

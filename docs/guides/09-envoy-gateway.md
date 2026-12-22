@@ -8,10 +8,10 @@ Why a private CA and `lab.internal`: [ADR 0011](../decisions/0011-private-ca-lab
 
 ```mermaid
 flowchart LR
-  browser["Browser (LAN)"] -- "https://headlamp.lab.internal" --> lb["ServiceLB<br/>node IPs :80 / :443"]
+  browser["Browser (LAN)"] -- "https://grafana.lab.internal" --> lb["ServiceLB<br/>node IPs :80 / :443"]
   subgraph cluster["k3s cluster"]
     lb --> envoy["Envoy proxy pod<br/>(Gateway homelab)"]
-    envoy -- "HTTPRoute" --> svc["Service headlamp"]
+    envoy -- "HTTPRoute" --> svc["Service grafana"]
     eg["Envoy Gateway controller"] -. "configures" .-> envoy
     cm["cert-manager"] -- "wildcard cert<br/>*.lab.internal" --> envoy
     ca["ClusterIssuer homelab-ca"] --> cm
@@ -92,22 +92,22 @@ listener references.
 ## 5. Exposing an app
 
 ```yaml
-# apps/base/headlamp/httproute.yaml
+# infrastructure/monitoring/grafana/httproute.yaml
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: headlamp
-  namespace: headlamp
+  name: grafana
+  namespace: monitoring
 spec:
   parentRefs:
     - name: homelab
       namespace: envoy-gateway-system
       sectionName: https
   hostnames:
-    - headlamp.lab.internal
+    - grafana.lab.internal
   rules:
     - backendRefs:
-        - name: headlamp
+        - name: grafana
           port: 80
 ```
 
@@ -118,7 +118,7 @@ file (any node IP works). On Windows, as administrator, edit
 `C:\Windows\System32\drivers\etc\hosts`:
 
 ```text
-192.168.0.110  headlamp.lab.internal
+192.168.0.110  grafana.lab.internal radar.lab.internal
 ```
 
 Router DNS with a wildcard `*.lab.internal` entry is the nicer option if the
@@ -149,9 +149,9 @@ flux get hr -A                                   # cert-manager, envoy-gateway R
 kubectl get clusterissuer                        # selfsigned, homelab-ca  READY True
 kubectl get gateway -n envoy-gateway-system      # homelab  PROGRAMMED True, ADDRESS = node IPs
 kubectl get certificate -A                       # homelab-ca, wildcard-lab-internal-tls  READY True
-kubectl get httproute -A                         # https-redirect, headlamp
-curl -I http://headlamp.lab.internal             # 301 → https
-curl --cacert homelab-ca.crt https://headlamp.lab.internal   # Headlamp HTML
+kubectl get httproute -A                         # https-redirect, grafana, radar
+curl -I http://grafana.lab.internal              # 301 → https
+curl --cacert homelab-ca.crt https://grafana.lab.internal    # Grafana login page
 ```
 
 ## Useful commands
