@@ -1,0 +1,251 @@
+{
+  "uid": "muse",
+  "title": "Muse",
+  "description": "Muse Discord music bot: pod health and resources (Prometheus), activity and logs (Loki).",
+  "tags": ["muse", "apps"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "time": { "from": "now-24h", "to": "now" },
+  "schemaVersion": 41,
+  "templating": {
+    "list": [
+      {
+        "name": "search",
+        "label": "Log search (regex)",
+        "type": "textbox",
+        "query": "",
+        "current": { "text": "", "value": "" },
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    { "type": "row", "title": "Health", "id": 100, "collapsed": false, "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 }, "panels": [] },
+    {
+      "type": "stat", "title": "Pod", "id": 1,
+      "gridPos": { "x": 0, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum(kube_pod_status_ready{namespace=\"muse\", condition=\"true\"}) or vector(0)", "instant": true } ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "Down", "color": "red" } } },
+            { "type": "range", "options": { "from": 1, "to": 1000, "result": { "text": "Ready", "color": "green" } } }
+          ],
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat", "title": "Restarts", "id": 2,
+      "description": "Container restarts in the selected time range.",
+      "gridPos": { "x": 4, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "round(sum(increase(kube_pod_container_status_restarts_total{namespace=\"muse\", container=\"muse\"}[$__range]))) or vector(0)", "instant": true } ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat", "title": "OOM kills", "id": 3,
+      "description": "Out-of-memory kills in the selected time range (limit: 2 GiB).",
+      "gridPos": { "x": 8, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "round(sum(increase(container_oom_events_total{namespace=\"muse\", container=\"muse\"}[$__range]))) or vector(0)", "instant": true } ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "stat", "title": "Failed interactions", "id": 4,
+      "description": "Slash commands that failed in the selected time range, counted from the logs.",
+      "gridPos": { "x": 12, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "sum(count_over_time({namespace=\"muse\"} |= \"Discord interaction failed\" [$__range]))", "queryType": "instant" } ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "0",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "gauge", "title": "Memory of limit", "id": 5,
+      "gridPos": { "x": 16, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "sum(container_memory_working_set_bytes{namespace=\"muse\", container=\"muse\"}) / sum(kube_pod_container_resource_limits{namespace=\"muse\", container=\"muse\", resource=\"memory\"})", "instant": true } ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit", "min": 0, "max": 1,
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.7 }, { "color": "red", "value": 0.9 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "type": "gauge", "title": "Disk used", "id": 6,
+      "description": "Volume muse-data (/data).",
+      "gridPos": { "x": 20, "y": 1, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "expr": "max(kubelet_volume_stats_used_bytes{namespace=\"muse\", persistentvolumeclaim=\"muse-data\"}) / max(kubelet_volume_stats_capacity_bytes{namespace=\"muse\", persistentvolumeclaim=\"muse-data\"})", "instant": true } ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit", "min": 0, "max": 1,
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.75 }, { "color": "red", "value": 0.9 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+
+    { "type": "row", "title": "Resources", "id": 101, "collapsed": false, "gridPos": { "x": 0, "y": 5, "w": 24, "h": 1 }, "panels": [] },
+    {
+      "type": "timeseries", "title": "CPU", "id": 7,
+      "gridPos": { "x": 0, "y": 6, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"muse\", container=\"muse\"}[$__rate_interval]))", "legendFormat": "used" },
+        { "refId": "B", "expr": "sum(kube_pod_container_resource_requests{namespace=\"muse\", container=\"muse\", resource=\"cpu\"})", "legendFormat": "request" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "cores", "min": 0, "custom": { "fillOpacity": 10, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "request" }, "properties": [ { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }, { "id": "custom.fillOpacity", "value": 0 }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "timeseries", "title": "Memory", "id": 8,
+      "gridPos": { "x": 12, "y": 6, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(container_memory_working_set_bytes{namespace=\"muse\", container=\"muse\"})", "legendFormat": "working set" },
+        { "refId": "B", "expr": "sum(kube_pod_container_resource_requests{namespace=\"muse\", container=\"muse\", resource=\"memory\"})", "legendFormat": "request" },
+        { "refId": "C", "expr": "sum(kube_pod_container_resource_limits{namespace=\"muse\", container=\"muse\", resource=\"memory\"})", "legendFormat": "limit" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "min": 0, "custom": { "fillOpacity": 10, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "request" }, "properties": [ { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }, { "id": "custom.fillOpacity", "value": 0 }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } } ] },
+          { "matcher": { "id": "byName", "options": "limit" }, "properties": [ { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }, { "id": "custom.fillOpacity", "value": 0 }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "timeseries", "title": "Network", "id": 9,
+      "description": "Voice audio goes out as transmit; downloads from YouTube and Spotify come in as receive.",
+      "gridPos": { "x": 0, "y": 14, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(container_network_receive_bytes_total{namespace=\"muse\", interface=\"eth0\"}[$__rate_interval]))", "legendFormat": "receive" },
+        { "refId": "B", "expr": "sum(rate(container_network_transmit_bytes_total{namespace=\"muse\", interface=\"eth0\"}[$__rate_interval]))", "legendFormat": "transmit" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "Bps", "custom": { "fillOpacity": 10, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "transmit" }, "properties": [ { "id": "custom.transform", "value": "negative-Y" } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "timeseries", "title": "Disk (muse-data)", "id": 10,
+      "gridPos": { "x": 12, "y": 14, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "max(kubelet_volume_stats_used_bytes{namespace=\"muse\", persistentvolumeclaim=\"muse-data\"})", "legendFormat": "used" },
+        { "refId": "B", "expr": "max(kubelet_volume_stats_capacity_bytes{namespace=\"muse\", persistentvolumeclaim=\"muse-data\"})", "legendFormat": "capacity" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "min": 0, "custom": { "fillOpacity": 10, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "capacity" }, "properties": [ { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }, { "id": "custom.fillOpacity", "value": 0 }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+
+    { "type": "row", "title": "Activity (from logs)", "id": 102, "collapsed": false, "gridPos": { "x": 0, "y": 22, "w": 24, "h": 1 }, "panels": [] },
+    {
+      "type": "timeseries", "title": "Failed interactions by command", "id": 11,
+      "gridPos": { "x": 0, "y": 23, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (command) (count_over_time({namespace=\"muse\"} |= \"Discord interaction failed\" | regexp `Discord interaction failed \\((?P<command>[^,]+),` [$__interval]))", "legendFormat": "{{command}}", "queryType": "range" }
+      ],
+      "fieldConfig": {
+        "defaults": { "decimals": 0, "min": 0, "custom": { "drawStyle": "bars", "fillOpacity": 80, "stacking": { "mode": "normal" } } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "timeseries", "title": "Log lines", "id": 12,
+      "description": "All log lines, and lines where muse waits for a track to start (a rough count of tracks played).",
+      "gridPos": { "x": 12, "y": 23, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        { "refId": "A", "expr": "sum(count_over_time({namespace=\"muse\"} [$__interval]))", "legendFormat": "all lines", "queryType": "range" },
+        { "refId": "B", "expr": "sum(count_over_time({namespace=\"muse\"} |= \"for media to become available\" [$__interval]))", "legendFormat": "waiting for media", "queryType": "range" }
+      ],
+      "fieldConfig": {
+        "defaults": { "decimals": 0, "min": 0, "custom": { "drawStyle": "bars", "fillOpacity": 60 } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "type": "table", "title": "Top errors", "id": 13,
+      "description": "Most frequent failure messages in the selected time range.",
+      "gridPos": { "x": 0, "y": 31, "w": 24, "h": 7 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        { "refId": "A", "expr": "topk(10, sum by (error) (count_over_time({namespace=\"muse\"} |= \"Discord interaction failed\" | regexp `\\): (?:[A-Za-z]+: )?(?P<error>.+)$` [$__range])))", "queryType": "instant", "format": "table" }
+      ],
+      "transformations": [
+        { "id": "organize", "options": { "excludeByName": { "Time": true }, "renameByName": { "error": "Error", "Value #A": "Count" } } },
+        { "id": "sortBy", "options": { "sort": [ { "field": "Count", "desc": true } ] } }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [ { "matcher": { "id": "byName", "options": "Count" }, "properties": [ { "id": "custom.width", "value": 100 }, { "id": "decimals", "value": 0 } ] } ]
+      },
+      "options": { "showHeader": true }
+    },
+
+    { "type": "row", "title": "Logs", "id": 103, "collapsed": false, "gridPos": { "x": 0, "y": 38, "w": 24, "h": 1 }, "panels": [] },
+    {
+      "type": "logs", "title": "Logs", "id": 14,
+      "gridPos": { "x": 0, "y": 39, "w": 24, "h": 14 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A", "expr": "{namespace=\"muse\"} |~ \"(?i)$search\"", "queryType": "range" } ],
+      "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true, "dedupStrategy": "none" }
+    }
+  ]
+}

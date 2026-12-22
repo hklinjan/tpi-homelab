@@ -6,6 +6,15 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - configmap.yaml
+configMapGenerator:
+  # Picked up by the Grafana sidecar (any namespace with this label).
+  - name: muse-dashboard
+    files:
+      - muse.json=dashboard.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
 transformers:
   - |-
     apiVersion: builtin
