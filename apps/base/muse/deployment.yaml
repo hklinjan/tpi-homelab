@@ -20,11 +20,11 @@ spec:
       automountServiceAccountToken: false # muse never calls the Kubernetes API
       securityContext:
         runAsNonRoot: true
-        runAsUser: 10001
-        runAsGroup: 10001
-        # Makes /data (created by root) group-writable for 10001; only walks
-        # the volume when the top directory's group does not match yet.
-        fsGroup: 10001
+        runAsUser: 1000
+        runAsGroup: 1000
+        # Makes /data group-writable for 1000; only walks the volume when the
+        # top directory's group does not match yet.
+        fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
