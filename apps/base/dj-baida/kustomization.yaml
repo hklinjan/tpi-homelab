@@ -16,6 +16,6 @@ transformers:
     apiVersion: builtin
     kind: NamespaceTransformer
     metadata:
-      name: muse-ns-transformer
-      namespace: muse
+      name: dj-baida-ns-transformer
+      namespace: dj-baida
     unsetOnly: true
