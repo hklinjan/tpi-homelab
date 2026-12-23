@@ -4,3 +4,4 @@ resources:
   - ../base/muse
   - ../base/radar
   - ../base/nats
+  - ../base/dj-baida

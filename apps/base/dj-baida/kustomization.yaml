@@ -1,0 +1,11 @@
+# Point a Flux Kustomization at this directory. Before the first sync, create
+# the Secret `dj-baida` in the target namespace (see secret.example.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - pvc.yaml
+  - deployment.yaml
+labels:
+  - pairs:
+      app.kubernetes.io/name: dj-baida
+    includeSelectors: true
