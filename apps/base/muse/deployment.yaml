@@ -17,6 +17,17 @@ spec:
     spec:
       imagePullSecrets:
         - name: ghcr
+      automountServiceAccountToken: false # muse never calls the Kubernetes API
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        # Makes /data (created by root) group-writable for 10001; only walks
+        # the volume when the top directory's group does not match yet.
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: muse
           image: ghcr.io/hklinjan/muse:2.12.2
@@ -25,9 +36,20 @@ spec:
                 name: muse-secret
             - configMapRef:
                 name: muse-config
+          env:
+            # The root filesystem is read-only; yt-dlp keeps its cache under $HOME.
+            - name: HOME
+              value: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 100m
@@ -38,3 +60,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: muse-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
