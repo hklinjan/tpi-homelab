@@ -5,6 +5,8 @@ kind: Kustomization
 resources:
   - pvc.yaml
   - deployment.yaml
+  - namespace.yaml
+  - es.yaml
 labels:
   - pairs:
       app.kubernetes.io/name: dj-baida
