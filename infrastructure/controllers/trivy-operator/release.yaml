@@ -1,0 +1,75 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trivy-operator
+  namespace: trivy-system
+spec:
+  interval: 30m
+  timeout: 10m
+  chart:
+    spec:
+      chart: trivy-operator
+      version: "0.39.0"
+      sourceRef:
+        kind: HelmRepository
+        name: aqua
+  dependsOn:
+    - name: prometheus-operator-crds # for the ServiceMonitor
+      namespace: flux-system
+  # The chart ships its report CRDs; keep them in step on upgrades too.
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    operator:
+      # One Trivy server holds the vulnerability database; scan jobs ask it
+      # instead of each downloading the database (several hundred MB).
+      builtInTrivyServer: true
+      # Small nodes: few scans at a time.
+      scanJobsConcurrentLimit: 2
+      # Reports are Kubernetes objects in the k3s datastore; SBOMs are the
+      # largest and are not needed to see vulnerabilities.
+      sbomGenerationEnabled: false
+      # Rescan everything daily so new CVEs show up for unchanged images.
+      scannerReportTTL: "24h"
+      metricsVulnIdEnabled: false # one series per CVE: too many for one Prometheus
+
+    trivy:
+      ignoreUnfixed: true # only report what an upgrade can fix
+      storageClassName: longhorn-single # the database can be downloaded again
+      storageSize: 5Gi
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 1Gi # large images (Longhorn, Grafana) need more than the 500M default
+      server:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+    trivyOperator:
+      # Node checks (infra assessment) run on every node, the k3s server included.
+      scanJobTolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+
+    serviceMonitor:
+      enabled: true

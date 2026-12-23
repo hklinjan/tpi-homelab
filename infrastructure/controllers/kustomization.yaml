@@ -6,3 +6,4 @@ resources:
   - cert-manager
   - envoy-gateway
   - prometheus-operator-crds
+  - trivy-operator
