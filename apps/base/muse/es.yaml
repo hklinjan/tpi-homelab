@@ -2,30 +2,6 @@
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: ghcr
-spec:
-  refreshInterval: 8h
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: onepassword
-  target:
-    name: ghcr
-    template:
-      type: kubernetes.io/dockerconfigjson
-      data:
-        .dockerconfigjson: |
-          {"auths":{"ghcr.io":{"auth":"{{ printf "%s:%s" .username .token | b64enc }}"}}}
-  data:
-    - secretKey: username
-      remoteRef:
-        key: ghcr/username
-    - secretKey: token
-      remoteRef:
-        key: ghcr/token
----
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
   name: muse
 spec:
   refreshInterval: 8h
