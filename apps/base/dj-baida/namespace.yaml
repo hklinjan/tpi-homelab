@@ -1,6 +1,0 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: dj-baida
-  labels:
-    homelab/ghcr-pull: "true" # gets Secret "ghcr" (infrastructure/configs)
