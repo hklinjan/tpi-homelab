@@ -57,9 +57,11 @@ spec:
           limits:
             memory: 1Gi
 
-    trivyOperator:
-      # Node checks (infra assessment) run on every node, the k3s server included.
-      scanJobTolerations:
+    # Node checks (node-collector) run on every node, the k3s server included.
+    # They run one node at a time: without this toleration the job for
+    # tpi-node-2 stays Pending and the workers never get their turn.
+    nodeCollector:
+      tolerations:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
           effect: NoSchedule
