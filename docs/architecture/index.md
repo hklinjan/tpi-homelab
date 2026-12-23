@@ -9,7 +9,7 @@ flowchart LR
   git[("Git repo<br/>tpi-homelab")]
   subgraph cluster["k3s cluster"]
     flux["Flux"]
-    infra["Infrastructure<br/>Longhorn · External Secrets<br/>(planned: Envoy Gateway · cert-manager)"]
+    infra["Infrastructure<br/>Longhorn · External Secrets<br/>Envoy Gateway · cert-manager<br/>monitoring · Trivy"]
     apps["Apps"]
     flux --> infra --> apps
   end
@@ -26,7 +26,7 @@ flowchart LR
 | Layer              | Tool                        | Owns                                | Details                      |
 | ------------------ | --------------------------- | ----------------------------------- | ---------------------------- |
 | Hardware           | Turing Pi 2 + RK1           | boards, storage, BMC                | [Hardware](hardware.md)      |
-| Network            | router, DHCP; Envoy Gateway (planned) | IPs, ports, ingress (planned) | [Network](network.md)  |
+| Network            | router, DHCP; Envoy Gateway | IPs, ports, ingress     | [Network](network.md)  |
 | Machines & k3s     | Ansible                     | OS prep, k3s install, joining nodes | [Guides](../guides/index.md) |
 | Inside the cluster | Flux + Helm                 | infrastructure and apps             | [GitOps](gitops.md)          |
 
@@ -37,6 +37,9 @@ flowchart LR
 - **Secrets never in plain text:** ansible-vault for Ansible, 1Password via
   External Secrets for the cluster ([ADR 0010](../decisions/0010-external-secrets-1password.md)).
 - **Workloads on the workers:** the server is tainted `NoSchedule`; only
-  Longhorn and External Secrets tolerate it.
+  node-level agents tolerate it (Longhorn, External Secrets, Alloy,
+  node-exporter, Trivy's node checks).
+- **Scanned continuously:** Trivy Operator rescans every running image and
+  manifest daily ([ADR 0014](../decisions/0014-trivy-operator.md)).
 
 Why each choice was made: [Decisions](../decisions/index.md).

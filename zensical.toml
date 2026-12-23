@@ -21,6 +21,7 @@ nav = [
         "guides/08-external-secrets.md",
         "guides/09-envoy-gateway.md",
         "guides/10-observability.md",
+        "guides/11-security-scanning.md",
     ] },
     { "Runbooks" = [
         "runbooks/index.md",
@@ -52,6 +53,7 @@ nav = [
         "decisions/0011-private-ca-lab-internal.md",
         "decisions/0012-grafana-observability-stack.md",
         "decisions/0013-single-replica-storage.md",
+        "decisions/0014-trivy-operator.md",
     ] },
 ]
 

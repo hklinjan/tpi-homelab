@@ -19,3 +19,4 @@ New ADRs start from `0000-template.md`.
 | [0011](0011-private-ca-lab-internal.md) | Private CA and lab.internal until there is a real domain | accepted |
 | [0012](0012-grafana-observability-stack.md) | Prometheus, Loki, Tempo and Alloy, without Mimir | accepted |
 | [0013](0013-single-replica-storage.md) | Single-replica Longhorn volumes for self-replicating or disposable data | accepted |
+| [0014](0014-trivy-operator.md) | Trivy Operator for in-cluster security scanning | accepted |

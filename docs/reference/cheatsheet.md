@@ -72,6 +72,22 @@ Run from `ansible/`.
 | All monitors          | `kubectl get servicemonitor,podmonitor -A`                                  |
 | OTLP endpoint (apps)  | `alloy.monitoring.svc:4317` (gRPC), `:4318` (HTTP)                          |
 
+## Security scanning
+
+| Task                    | Command                                                              |
+| ----------------------- | -------------------------------------------------------------------- |
+| Release status          | `flux get hr -n trivy-system`                                        |
+| Vulnerabilities summary | `kubectl get vulnerabilityreports -A -o wide`                        |
+| Manifest findings       | `kubectl get configauditreports -A -o wide`                          |
+| One report in full      | `kubectl -n <ns> get configauditreport <name> -o yaml`               |
+| Secrets in images       | `kubectl get exposedsecretreports -A -o wide`                        |
+| Node checks             | `kubectl get clusterinfraassessmentreports`                          |
+| Compliance              | `kubectl get clustercompliancereports`                               |
+| Rescan now              | `kubectl -n <ns> delete vulnerabilityreport <name>`                  |
+| Running scans           | `kubectl -n trivy-system get jobs`                                   |
+| Scan errors             | `kubectl -n trivy-system logs deploy/trivy-operator --tail=50`       |
+| Criticals by namespace  | PromQL `sum by (namespace) (trivy_image_vulnerabilities{severity="Critical"})` |
+
 ## SSH
 
 | Task                | Command                                              |
