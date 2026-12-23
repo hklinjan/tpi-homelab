@@ -40,6 +40,10 @@ spec:
             processors:
               - service-graphs
               - span-metrics
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
       resources:
         requests:
           cpu: 30m

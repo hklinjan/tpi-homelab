@@ -29,6 +29,9 @@ spec:
     alloy:
       mounts:
         varlog: true # /var/log/pods
+      # Runs as root to read /var/log/pods; it never needs more than that.
+      securityContext:
+        allowPrivilegeEscalation: false
       resources:
         requests:
           cpu: 60m

@@ -53,6 +53,9 @@ spec:
       resources:
         requests: *small
     prometheus-node-exporter:
+      # Host processes and mounts are read from the node's /proc, mounted at
+      # /host/proc; sharing the host PID namespace adds nothing to that.
+      hostPID: false
       resources:
         requests: *small
 

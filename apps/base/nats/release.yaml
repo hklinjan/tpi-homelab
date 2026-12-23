@@ -43,6 +43,8 @@ spec:
 
     container:
       merge:
+        securityContext: &noEscalation
+          allowPrivilegeEscalation: false
         resources:
           requests:
             cpu: 30m
@@ -52,6 +54,7 @@ spec:
 
     reloader:
       merge:
+        securityContext: *noEscalation
         resources:
           requests: &sidecar
             cpu: 10m
@@ -61,12 +64,14 @@ spec:
       enabled: true              # handy CLI pod for testing
       container:
         merge:
+          securityContext: *noEscalation
           resources:
             requests: *sidecar
 
     promExporter:
       enabled: true              # prometheus-nats-exporter sidecar on :7777
       merge:
+        securityContext: *noEscalation
         resources:
           requests: *sidecar
       podMonitor:
