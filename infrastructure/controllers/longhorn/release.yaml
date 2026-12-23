@@ -31,6 +31,15 @@ spec:
         - key: node-role.kubernetes.io/control-plane
           operator: Exists
           effect: NoSchedule
+      resources:
+        requests:
+          cpu: 50m
+          memory: 192Mi
+    longhornGlobalManager:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
     longhornDriver:
       tolerations:
         - key: node-role.kubernetes.io/control-plane

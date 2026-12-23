@@ -42,6 +42,11 @@ spec:
       compactor:
         retention_enabled: true
         delete_request_store: filesystem
+    sidecar:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 96Mi
     singleBinary:
       replicas: 1
       persistence:
@@ -50,7 +55,7 @@ spec:
         size: 20Gi
       resources:
         requests:
-          cpu: 100m
+          cpu: 30m
           memory: 256Mi
         limits:
           memory: 1Gi

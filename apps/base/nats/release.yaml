@@ -45,15 +45,29 @@ spec:
       merge:
         resources:
           requests:
-            cpu: 100m
-            memory: 512Mi
+            cpu: 30m
+            memory: 256Mi
           limits:
             memory: 1Gi
 
+    reloader:
+      merge:
+        resources:
+          requests: &sidecar
+            cpu: 10m
+            memory: 64Mi
+
     natsBox:
       enabled: true              # handy CLI pod for testing
+      container:
+        merge:
+          resources:
+            requests: *sidecar
 
     promExporter:
       enabled: true              # prometheus-nats-exporter sidecar on :7777
+      merge:
+        resources:
+          requests: *sidecar
       podMonitor:
         enabled: true            # scraped by Prometheus (any namespace, no label needed)

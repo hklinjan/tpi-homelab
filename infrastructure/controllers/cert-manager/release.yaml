@@ -38,12 +38,18 @@ spec:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
         effect: NoSchedule
+    resources: &small
+      requests:
+        cpu: 10m
+        memory: 64Mi
     webhook:
       nodeSelector: *cp
       tolerations: *tol
+      resources: *small
     cainjector:
       nodeSelector: *cp
       tolerations: *tol
+      resources: *small
     startupapicheck:
       nodeSelector: *cp
       tolerations: *tol

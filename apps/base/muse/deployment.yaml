@@ -54,8 +54,8 @@ spec:
               mountPath: /tmp
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 100m # bursty (transcoding): not lowered
+              memory: 384Mi
             limits:
               memory: 2Gi
       volumes:

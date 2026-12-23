@@ -3,3 +3,34 @@ kind: Kustomization
 resources:
 - gotk-components.yaml
 - gotk-sync.yaml
+# Requests sized from observed usage; gotk-components.yaml stays as generated.
+patches:
+- target:
+    kind: Deployment
+    name: kustomize-controller
+  patch: |
+    # CPU kept at 100m: the controller is throttled when it reconciles.
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/memory
+      value: 192Mi
+- target:
+    kind: Deployment
+    name: source-controller
+  patch: |
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests
+      value: {cpu: 10m, memory: 256Mi}
+- target:
+    kind: Deployment
+    name: helm-controller
+  patch: |
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests
+      value: {cpu: 30m, memory: 96Mi}
+- target:
+    kind: Deployment
+    name: notification-controller
+  patch: |
+    - op: replace
+      path: /spec/template/spec/containers/0/resources/requests/cpu
+      value: 30m

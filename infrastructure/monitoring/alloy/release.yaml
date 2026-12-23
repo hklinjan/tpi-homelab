@@ -31,10 +31,10 @@ spec:
         varlog: true # /var/log/pods
       resources:
         requests:
-          cpu: 50m
-          memory: 64Mi
-        limits:
+          cpu: 60m
           memory: 256Mi
+        limits:
+          memory: 512Mi
       # Apps send OTLP to alloy.monitoring.svc:4317 (gRPC) or :4318 (HTTP).
       extraPorts:
         - name: otlp-grpc
