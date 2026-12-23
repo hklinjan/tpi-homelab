@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: muse
   namespace: muse
+  annotations:
+    radarhq.io/ignore-checks: singleReplica
 spec:
   replicas: 1
   strategy:
