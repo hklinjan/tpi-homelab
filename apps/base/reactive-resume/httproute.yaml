@@ -1,0 +1,18 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: reactive-resume
+  namespace: reactive-resume
+spec:
+  parentRefs:
+    - name: homelab
+      namespace: envoy-gateway-system
+      sectionName: https
+  hostnames:
+    - resume.lab.internal
+  rules:
+    - backendRefs:
+        - name: reactive-resume
+          port: 80
+      timeouts:
+        request: 300s # AI replies stream for up to 4 minutes

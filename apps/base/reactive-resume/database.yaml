@@ -1,0 +1,49 @@
+# CNPG generates the password and the Secret "reactive-resume-db-app", which
+# holds a ready-made connection string under the key "uri".
+# There are no backups yet: the three instances survive a lost node, not a
+# dropped table.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: reactive-resume-db
+  namespace: reactive-resume
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  instances: 3 # one primary, two standbys: one per worker
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required # never two instances on one node
+    topologyKey: kubernetes.io/hostname
+  postgresql:
+    synchronous:
+      method: any
+      number: 1 # each commit reaches at least one standby
+      dataDurability: preferred # keep accepting writes if no standby is available
+  bootstrap:
+    initdb:
+      database: reactive_resume
+      owner: reactive_resume
+  storage:
+    storageClass: longhorn-single # CNPG replicates the data itself (ADR 0013)
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: reactive-resume-db
+  namespace: reactive-resume
+spec:
+  selector:
+    matchLabels:
+      cnpg.io/cluster: reactive-resume-db
+      cnpg.io/podRole: instance
+  podMetricsEndpoints:
+    - port: metrics

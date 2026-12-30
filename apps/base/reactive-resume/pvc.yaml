@@ -1,0 +1,15 @@
+# Uploads (profile pictures, attachments). Only copy, so 3 Longhorn replicas.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reactive-resume-data
+  namespace: reactive-resume
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,22 @@
+# Generate each value with `openssl rand -hex 32` (use two different values).
+# Never change them once in use: a new auth-secret signs everyone out, a new
+# encryption-secret loses the saved AI provider keys.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: reactive-resume
+  namespace: reactive-resume
+spec:
+  refreshInterval: 8h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword
+  target:
+    name: reactive-resume-secret
+  data:
+    - secretKey: AUTH_SECRET
+      remoteRef:
+        key: reactive-resume/auth-secret
+    - secretKey: ENCRYPTION_SECRET
+      remoteRef:
+        key: reactive-resume/encryption-secret

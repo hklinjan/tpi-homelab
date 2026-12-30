@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: reactive-resume
+  annotations:
+    # Deleting the namespace would delete the database and uploads too.
+    kustomize.toolkit.fluxcd.io/prune: disabled
