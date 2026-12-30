@@ -1,0 +1,61 @@
+# CloudNativePG operator: runs PostgreSQL clusters declared as `Cluster`
+# objects in any namespace.
+#
+# No cloud provider here, so nothing for object storage or cloud IAM: the
+# Barman Cloud plugin (backups and WAL archiving to S3/GCS/Azure) is not
+# installed. Postgres clusters put their data on Longhorn; use
+# storageClass longhorn-single, since CNPG already replicates between
+# instances and Longhorn replicas on top would copy every write again.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cnpg
+  namespace: cnpg-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: cloudnative-pg
+      version: "0.30.0" # operator 1.31.0
+      sourceRef:
+        kind: HelmRepository
+        name: cnpg
+  dependsOn:
+    - name: prometheus-operator-crds # for the PodMonitor
+      namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    crds:
+      create: true
+
+    # Runs on the server, like the other infra controllers.
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: "true"
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+
+    config:
+      clusterWide: true
+      data:
+        # Copy these labels from a Cluster onto its pods, PVCs and Services.
+        INHERITED_LABELS: app.kubernetes.io/name, app.kubernetes.io/part-of
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+
+    monitoring:
+      podMonitorEnabled: true # operator metrics; each Cluster enables its own
+      grafanaDashboard:
+        create: true
+        namespace: monitoring # carries grafana_dashboard: "1" for the sidecar
